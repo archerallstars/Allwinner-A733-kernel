@@ -486,6 +486,11 @@ if [ -n "$KHDR_DEB" ] && [ -f "$KHDR_DEB" ]; then
   fi
 fi
 
+# 5b. Optional GleamOS Glass UI install (when FLAVOUR=desktop-gleam or INSTALL_GLEAM=yes)
+if { [ "${FLAVOUR:-}" = "desktop-gleam" ] || [ "${INSTALL_GLEAM:-no}" = "yes" ]; } && [ -x "scripts/ci-install-gleam-ui.sh" ]; then
+  bash ./scripts/ci-install-gleam-ui.sh "$MNT" "${BOARD_USER}"
+fi
+
 # 6. Strip private WireGuard config
 sudo rm -f "$MNT/etc/wireguard/wg0.conf" "$MNT/etc/systemd/system/multi-user.target.wants/wg-quick@wg0.service"
 
