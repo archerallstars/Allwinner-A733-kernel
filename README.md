@@ -160,7 +160,7 @@ However, commercial deployment does **not** constitute an entitlement to enginee
 - Security maintenance and long-term software support
 - Contractual support commitments and service-level agreements
 
-Hardware manufacturers and commercial integrators interested in technical evaluation or engineering collaboration are welcome to contact the maintainer.
+Hardware manufacturers and commercial integrators interested in technical evaluation or engineering collaboration are welcome to contact the maintainer via **[commercial.raccoon.ing](https://commercial.raccoon.ing/#contact)** (or `support@raccoon.ing`).
 
 ### Safety-Critical and High-Reliability Applications
 
