@@ -1,21 +1,16 @@
 # Security Policy
 
-## Supported Versions
-
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+If you discover a security issue in the build scripts, bootloader integrations, device trees, kernel patches, or tooling maintained in **Allwinner-A733-kernel**, please report it privately before opening a public issue:
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+- **Email:** `support@raccoon.ing`
+- **Include:** Affected branch/tag/commit, board model, reproduction steps, and impact (if known).
+
+You should receive an acknowledgment within a few days. Because this project is maintained by an independent individual developer on a best-effort basis, please allow reasonable time for triage and coordination.
+
+## Supported Scope
+
+- Active community branches: `main` (Linux `6.18.y LTS`) and `linux-7.4-wip` (Linux `7.4.y`).
+- Upstream Linux kernel, U-Boot, and third-party package vulnerabilities should also be reported to their respective upstream projects.
+- For safety-critical or regulated deployments, see the **Intended Use, Safety-Critical Applications & Commercial Engineering** section in [README.md](README.md).
