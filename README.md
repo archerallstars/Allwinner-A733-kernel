@@ -40,6 +40,7 @@ If this project saves you time or helps your A733 board run better, consider sup
 | **Orange Pi 4 Pro** | **Confirmed Working** | Mainline U-Boot (`orangepi-4-pro_defconfig`) | Native HDMI (`boot.bmp` splash, `/dev/fb0`, Plymouth spinner, `tty2`/`tty1` split, XFCE desktop) | `AIC8800D80` SDIO (`4021000.mmc`, 5 GHz Wi-Fi 6 `80MHz HE-MCS` verified), YT8531 GbE, 12 GiB LPDDR5 | [GitHub Releases](https://github.com/jonas5/Allwinner-A733-kernel/releases) |
 | **Orange Pi Zero 4** | **Incoming** *(Hardware provided by Orange Pi; pending bring-up)* | Planned (`sun60iw2` U-Boot) | Mini HDMI + USB-C DP *(pending bring-up)* | Wi-Fi 6 / BT 5.4, GbE, PCIe 3.0 FPC, eMMC/UFS/microSD *(pending bring-up)* | *Planned* |
 | **Orange Pi Zero 3W** | **Incoming** *(Hardware provided by Orange Pi; pending bring-up)* | Planned (`sun60iw2` U-Boot) | Pending hardware bring-up | Ultra-compact Zero A733 *(pending bring-up)* | *Planned* |
+| **ArmSoM Sige6** | **Incoming / Planned** *(Pending vendor confirmation)* | Planned (`sun60iw2` U-Boot) | HDMI 2.0b *(pending bring-up)* | Wi-Fi 6 / BT 5.4, GbE, M.2 NVMe, eMMC/SPI, 2–16 GiB LPDDR5 *(pending bring-up)* | *Planned* |
 
 ---
 
