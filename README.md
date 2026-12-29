@@ -167,7 +167,7 @@ Hardware manufacturers and commercial integrators interested in technical evalua
 > [!CAUTION]
 > These experimental builds have **not** been developed, validated, or certified for safety-critical or high-reliability operation.
 
-The project does not provide safety assurance, certification, or engineering support for applications involving:
+The maintainer does **not** certify customer products, issue regulatory or safety approvals, or provide formal compliance sign-off (e.g., safety, medical, rail, or aviation certification). Engineering and BSP support can be provided to help prepare a product for commercial support, but **certification, testing, and regulatory compliance remain the sole responsibility of the manufacturer/integrator**. The project does not provide safety assurance, certification, or engineering support for applications involving:
 
 - Medical or life-support equipment
 - Railway control and signaling
