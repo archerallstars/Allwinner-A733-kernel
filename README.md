@@ -36,6 +36,8 @@ Special thanks to **Banana Pi** and **Radxa** for generously providing hardware 
 
 If this project saves you time or helps your A733 board run better, consider supporting continued development:
 
+> **Independent Project Notice:** `raccoon.ing` and the **Allwinner-A733-kernel** project are maintained by an independent individual developer and are **not affiliated with, endorsed by, or sponsored by Allwinner Technology Co., Ltd.** or any listed SBC manufacturer (Radxa, Orange Pi/Xunlong, Banana Pi, ArmSoM). All product names, logos, and trademarks are the property of their respective owners.
+
 <a href="https://buymeacoffee.com/jonas5" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="46" style="height: 46px !important;"></a>
 
 ## Supported Boards
