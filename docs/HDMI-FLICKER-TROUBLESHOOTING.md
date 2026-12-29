@@ -35,3 +35,34 @@ The HDMI monitor may flicker or momentarily blank out during active Gigabit Ethe
    dmesg | grep -iE "hdmi|drm|dwmac|regulator"
    cat /sys/class/drm/card0-HDMI-A-1/modes
    ```
+
+## Live Clock Tree Evidence (`Banana Pi BPI-M8`, `7.4.0-sun60iw2`)
+
+Captured from `/sys/kernel/debug/clk/clk_summary` on live **Banana Pi BPI-M8** hardware, confirming that **HDMI (`hdcp-esm`)** and **Ethernet (`gmac0-phy`)** share the same `pll-peri0-300m` clock branch (in addition to `dcxo` and `pll-peri0` above it):
+
+```text
+dcxo26M (26 MHz)
+└── dcxo (26 MHz)
+    ├── pll-ref (24 MHz)
+    │   └── pll-peri0 (2.40 GHz)
+    │       └── pll-peri0-2x (1.20 GHz)
+    │           ├── pll-peri0-400m (400 MHz)
+    │           │   ├── pcie0-axi-slv (400 MHz)  [6000000.pcie]
+    │           │   ├── smhc0 (50 MHz)           [4020000.mmc]
+    │           │   └── gic (100 MHz)            [2020000.nsi-controller]
+    │           │
+    │           └── pll-peri0-600m (600 MHz)
+    │               ├── mbus / nsi (600 MHz)     [2020000.nsi-controller]
+    │               ├── serdes-phy-cfg (100 MHz) [6c00000.serdes]
+    │               └── pll-peri0-300m (300 MHz) <-- SHARED BRANCH
+    │                   ├── hdcp-esm (300 MHz)   [5520000.hdmi0]    <-- HDMI
+    │                   ├── spi0 (50 MHz)        [2540000.spi]
+    │                   ├── g2d (300 MHz, off)   [5440000.g2d]
+    │                   └── pll-peri0-150m (150 MHz)
+    │                       └── gmac0-phy (25 MHz) [4500000.ethernet] <-- ETHERNET
+    │
+    ├── hdmi, hdmi-sfr (26 MHz)                  [5520000.hdmi0]
+    ├── tcontv0 / tcontv1 (26 MHz)               [5730000.tcon3 / 5731000.tcon4]
+    ├── gmac0, gmac0-mclk (26 MHz)               [4500000.ethernet]
+    └── iommu0/1-sys-{h,p,m}clk (26 MHz)         [3900000.iommu]
+```
