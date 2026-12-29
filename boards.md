@@ -10,14 +10,14 @@ The objective of this project is to provide and maintain unified modern Linux (6
 
 | Board | Vendor | Form Factor | Video Output | Storage | U-Boot Profile | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Orange Pi 4 Pro** | Orange Pi / Xunlong | Full SBC | HDMI 2.0 / MIPI DSI | SD / eMMC / NVMe | `orangepi-4-pro_defconfig` | ✅ **Fully Validated** |
-| **Radxa Cubie A7A** | Radxa | Full SBC | HDMI 2.0 / MIPI DSI | SD / eMMC / NVMe | `radxa-cubie-a7a_defconfig` | ✅ **Fully Validated** |
-| **Radxa Cubie A7S** | Radxa | Micro / Dongle | USB-C DP Alt Mode | SD / USB Stick | `radxa-cubie-a7s_defconfig` | ✅ **Fully Validated** |
-| **Banana Pi BPI-M8** | Banana Pi | Full SBC | HDMI 2.0 | SD / eMMC / SPI NOR | `bananapi-m8_defconfig` | ✅ **Fully Validated** |
-| **Orange Pi Zero 4** | Orange Pi / Xunlong | Micro SBC | Mini HDMI + USB-C DP | SD / eMMC / UFS / PCIe 3.0 FPC | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming** *(hardware provided by Orange Pi; pending bring-up)* |
-| **Orange Pi Zero 3W** | Orange Pi / Xunlong | Micro SBC | Pending bring-up | SD / eMMC | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming** *(hardware provided by Orange Pi; pending bring-up)* |
-| **ArmSoM Sige6** | ArmSoM | Full SBC | HDMI 2.0b | eMMC / SPI / M.2 NVMe | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming / Planned** *(pending vendor confirmation)* |
-| **Radxa Cubie A7Z** | Radxa | Micro SBC | HDMI / USB-C | SD | — | ⏳ Unvalidated *(no testing equipment)* |
+| **[Orange Pi 4 Pro](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/details/Orange-Pi-4-Pro.html)** | Orange Pi / Xunlong | Full SBC | HDMI 2.0 / MIPI DSI | SD / eMMC / NVMe | `orangepi-4-pro_defconfig` | ✅ **Fully Validated** |
+| **[Radxa Cubie A7A](https://radxa.com/products/cubie/a7a/)** | Radxa | Full SBC | HDMI 2.0 / MIPI DSI | SD / eMMC / NVMe | `radxa-cubie-a7a_defconfig` | ✅ **Fully Validated** |
+| **[Radxa Cubie A7S](https://radxa.com/products/cubie/a7s/)** | Radxa | Micro / Dongle | USB-C DP Alt Mode | SD / USB Stick | `radxa-cubie-a7s_defconfig` | ✅ **Fully Validated** |
+| **[Banana Pi BPI-M8](https://docs.banana-pi.org/en/BPI-M8/BananaPi_BPI-M8)** | Banana Pi | Full SBC | HDMI 2.0 | SD / eMMC / SPI NOR | `bananapi-m8_defconfig` | ✅ **Fully Validated** |
+| **[Orange Pi Zero 4](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/details/Orange-Pi-Zero-4.html)** | Orange Pi / Xunlong | Micro SBC | Mini HDMI + USB-C DP | SD / eMMC / UFS / PCIe 3.0 FPC | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming** *(hardware provided by Orange Pi; pending bring-up)* |
+| **[Orange Pi Zero 3W](http://www.orangepi.org/html/hardWare/computerAndMicrocontrollers/details/Orange-Pi-Zero-3W.html)** | Orange Pi / Xunlong | Micro SBC | Pending bring-up | SD / eMMC | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming** *(hardware provided by Orange Pi; pending bring-up)* |
+| **[ArmSoM Sige6](https://www.armsom.org/product-page/sige6)** | ArmSoM | Full SBC | HDMI 2.0b | eMMC / SPI / M.2 NVMe | Planned (`sun60iw2` U-Boot) | ⏳ **Incoming / Planned** *(pending vendor confirmation)* |
+| **[Radxa Cubie A7Z](https://radxa.com/products/cubie/a7z/)** | Radxa | Micro SBC | HDMI / USB-C | SD | — | ⏳ Unvalidated *(no testing equipment)* |
 
 > **Note:** **Orange Pi Zero 4** and **Orange Pi Zero 3W** hardware is incoming from Orange Pi (pending bring-up). **ArmSoM Sige6** is planned / pending vendor confirmation. **Radxa Cubie A7Z** remains unvalidated due to lack of testing equipment.
 
