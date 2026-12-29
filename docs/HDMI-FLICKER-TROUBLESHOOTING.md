@@ -66,3 +66,7 @@ dcxo26M (26 MHz)
     ├── gmac0, gmac0-mclk (26 MHz)               [4500000.ethernet]
     └── iommu0/1-sys-{h,p,m}clk (26 MHz)         [3900000.iommu]
 ```
+
+### Recommended Workarounds
+- Use a **higher-rated / better-regulated 5 V power supply** (and short, thick USB-C cable) to handle simultaneous `RTL8211F` Ethernet + HDMI load without rail sag.
+- Or **lower the display resolution to `1080p`** to reduce HDMI PHY / display pipeline draw.
