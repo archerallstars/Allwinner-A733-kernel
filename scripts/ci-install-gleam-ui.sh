@@ -33,7 +33,7 @@ sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -o Acquire::Retries=3
     apt-get install -y --no-install-recommends \
-        labwc xwayland waybar wofi foot wlr-randr swaybg pavucontrol python3-pil \
+        labwc xwayland waybar wofi foot wlr-randr swaybg pavucontrol python3-pil chromium \
         build-essential pkg-config libgtk-3-0 libglib2.0-0 libgtk-3-dev libglib2.0-dev
 "
 
@@ -207,6 +207,7 @@ RC_EOF
 wlr-randr --output HDMI-A-1 --mode 1920x1080@60 2>/dev/null || true
 swaybg -i ${BG_PATH} -m fill >/dev/null 2>&1 &
 waybar >/dev/null 2>&1 &
+waybar -c ~/.config/waybar/dock.jsonc -s ~/.config/waybar/dock.css >/dev/null 2>&1 &
 AUTO_EOF
 
     sudo tee "${TARGET_CFG}/labwc/menu.xml" >/dev/null << 'MENU_EOF'
@@ -332,6 +333,68 @@ window#waybar {
   padding-right: 12px;
 }
 CSS_EOF
+
+    sudo tee "${TARGET_CFG}/waybar/dock.jsonc" >/dev/null << 'DOCK_EOF'
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 48,
+  "margin-bottom": 8,
+  "exclusive": false,
+  "modules-center": ["custom/dock-apps", "custom/dock-browser", "custom/dock-files", "custom/dock-term", "custom/dock-gleam"],
+  "custom/dock-apps": {
+    "format": "Apps",
+    "tooltip": "Start Menu",
+    "on-click": "wofi --show drun"
+  },
+  "custom/dock-browser": {
+    "format": "Browser",
+    "tooltip": "Chromium (GPU Accelerated)",
+    "on-click": "/usr/local/bin/google-chrome-hw"
+  },
+  "custom/dock-files": {
+    "format": "Files",
+    "tooltip": "File Manager",
+    "on-click": "thunar"
+  },
+  "custom/dock-term": {
+    "format": "Terminal",
+    "tooltip": "Terminal",
+    "on-click": "foot"
+  },
+  "custom/dock-gleam": {
+    "format": "Gleam",
+    "tooltip": "GleamOS Glass UI Settings",
+    "on-click": "/usr/local/bin/gleam-glass-ui"
+  }
+}
+DOCK_EOF
+
+    sudo tee "${TARGET_CFG}/waybar/dock.css" >/dev/null << 'DCSS_EOF'
+* {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+}
+window#waybar {
+  background: rgba(15, 23, 42, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  padding: 2px 8px;
+}
+#custom-dock-apps, #custom-dock-browser, #custom-dock-files, #custom-dock-term, #custom-dock-gleam {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 6px 14px;
+  margin: 5px 4px;
+}
+#custom-dock-apps:hover, #custom-dock-browser:hover, #custom-dock-files:hover, #custom-dock-term:hover, #custom-dock-gleam:hover {
+  background: rgba(56, 189, 248, 0.34);
+  color: #ffffff;
+}
+DCSS_EOF
 
     sudo tee "${TARGET_CFG}/wofi/style.css" >/dev/null << 'WOFI_EOF'
 window {
