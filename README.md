@@ -199,3 +199,7 @@ Linux kernel components, U-Boot, and third-party GPL, MIT, BSD, and other licens
 > **THE SOFTWARE, BOOTLOADERS, KERNEL BUILDS, DEVICE TREES, AND DISK IMAGES IN THIS REPOSITORY ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED**, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
 >
 > These builds are experimental and actively developed for Allwinner A733 hardware. **Flashing bootloaders, kernels, or images carries inherent risk** (including boot failure, hardware damage, or data loss). **Use entirely at your own risk** — always back up your data before flashing. In no event shall the authors or contributors be liable for any claim, damages, or other liability arising from the use of these files.
+
+## Documentation
+
+- [Chrome, YouTube 2K & PowerVR GPU Acceleration on Wayland](docs/CHROME-WAYLAND-POWERVR.md) — Verified `labwc` Wayland + Mesa Zink setup, `cma=512M`, and **active cooling (heatsink + fan)** requirement.
