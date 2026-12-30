@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Install GleamOS Liquid Glass UI (native C GTK3 suite + theme overlays)
-# into a mounted Debian (trixie/bookworm) arm64 rootfs image.
+# Install GleamOS Liquid Glass UI + labwc Wayland Desktop (Waybar, Wofi start
+# menu, Foot terminal, XWayland) into a Debian (trixie/bookworm) arm64 rootfs.
 # ==============================================================================
 set -euo pipefail
 
@@ -26,45 +26,42 @@ git clone --depth 1 --branch "${GLEAM_REF}" "${GLEAM_REPO}" "${WORK_DIR}/gleam-o
 sudo rm -rf "${MNT}/tmp/gleam-build"
 sudo mkdir -p "${MNT}/tmp/gleam-build"
 sudo cp -a "${WORK_DIR}/gleam-os/src/." "${MNT}/tmp/gleam-build/"
-sudo sed -i 's/\r$//' "${MNT}/tmp/gleam-build/"*.c "${MNT}/tmp/gleam-build/Makefile"
+sudo sed -i "s/\r$//" "${MNT}/tmp/gleam-build/"*.c "${MNT}/tmp/gleam-build/Makefile"
 
-echo "[*] Installing GTK3/GLib build dependencies inside Debian chroot..."
-sudo chroot "${MNT}" /bin/bash -euo pipefail -c '
+echo "[*] Installing Wayland desktop (labwc, waybar, wofi, foot, xwayland) & GTK3 build deps..."
+sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -o Acquire::Retries=3
     apt-get install -y --no-install-recommends \
+        labwc xwayland waybar wofi foot wlr-randr swaybg pavucontrol \
         build-essential pkg-config libgtk-3-0 libglib2.0-0 libgtk-3-dev libglib2.0-dev
-'
+"
 
 echo "[*] Compiling GleamOS native C binaries for arm64..."
-sudo chroot "${MNT}" /bin/bash -euo pipefail -c '
+sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     cd /tmp/gleam-build
-    make -j"$(nproc)"
+    make -j\"\$(nproc)\"
     mkdir -p /usr/libexec/cutefish-compat /usr/local/bin
     for bin in gleamd gleam-glass-ui gleam-store-ui gleam-update-ui gleam-webapps-ui \
                gleam-boot-ui gleam-bench-ui gleam-welcome-ui; do
-        if [[ -f "${bin}" ]]; then
-            strip "${bin}" || true
-            install -m 0755 "${bin}" "/usr/libexec/cutefish-compat/${bin}"
-            ln -sf "/usr/libexec/cutefish-compat/${bin}" "/usr/local/bin/${bin}"
+        if [[ -f \"\${bin}\" ]]; then
+            strip \"\${bin}\" || true
+            install -m 0755 \"\${bin}\" \"/usr/libexec/cutefish-compat/\${bin}\"
+            ln -sf \"/usr/libexec/cutefish-compat/\${bin}\" \"/usr/local/bin/\${bin}\"
         fi
     done
-'
+"
 
-echo "[*] Applying safe GleamOS theme, launcher, and sysctl overlays..."
-# Keep U-Boot / A733 boot configs untouched (skip grub, initramfs, apt pins, sudoers)
+echo "[*] Applying GleamOS theme, wallpaper, and sysctl overlays..."
 if [[ -f "${WORK_DIR}/gleam-os/system/etc/skel/.config/gtk-3.0/settings.ini" ]]; then
     sudo mkdir -p "${MNT}/etc/skel/.config/gtk-3.0" "${MNT}/home/${BOARD_USER}/.config/gtk-3.0"
-    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/skel/.config/gtk-3.0/settings.ini" \
-        "${MNT}/etc/skel/.config/gtk-3.0/settings.ini"
-    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/skel/.config/gtk-3.0/settings.ini" \
-        "${MNT}/home/${BOARD_USER}/.config/gtk-3.0/settings.ini"
+    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/skel/.config/gtk-3.0/settings.ini" "${MNT}/etc/skel/.config/gtk-3.0/settings.ini"
+    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/skel/.config/gtk-3.0/settings.ini" "${MNT}/home/${BOARD_USER}/.config/gtk-3.0/settings.ini"
 fi
 
 if [[ -f "${WORK_DIR}/gleam-os/system/etc/sysctl.d/99-cutefish-flow-lightweight.conf" ]]; then
     sudo mkdir -p "${MNT}/etc/sysctl.d"
-    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/sysctl.d/99-cutefish-flow-lightweight.conf" \
-        "${MNT}/etc/sysctl.d/99-gleam-lightweight.conf"
+    sudo cp -f "${WORK_DIR}/gleam-os/system/etc/sysctl.d/99-cutefish-flow-lightweight.conf" "${MNT}/etc/sysctl.d/99-gleam-lightweight.conf"
 fi
 
 if [[ -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" ]]; then
@@ -72,8 +69,9 @@ if [[ -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" ]]; then
     sudo cp -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" "${MNT}/usr/share/pixmaps/gleam-os.png"
 fi
 
-# Desktop entry & autostart for GleamOS Glass UI
-sudo mkdir -p "${MNT}/usr/share/applications" "${MNT}/etc/xdg/autostart"
+# Desktop entry for GleamOS Glass UI (launched from Wofi start menu)
+sudo mkdir -p "${MNT}/usr/share/applications"
+sudo rm -f "${MNT}/etc/xdg/autostart/gleam-glass-ui.desktop"
 sudo tee "${MNT}/usr/share/applications/gleam-glass-ui.desktop" >/dev/null << DESK_EOF
 [Desktop Entry]
 Type=Application
@@ -85,46 +83,180 @@ Terminal=false
 Categories=Settings;System;
 DESK_EOF
 
-# Do not auto-pop the settings dialog on every login; launch it from the bottom dock instead
-sudo rm -f "${MNT}/etc/xdg/autostart/gleam-glass-ui.desktop"
-
-# Apply GleamOS-inspired translucent glass top panel + floating bottom dock for XFCE
+# Configure labwc Wayland session + Waybar translucent glass bar + Wofi start menu
+echo "[*] Configuring labwc Wayland desktop, Waybar glass bar, and Wofi start menu..."
 for TARGET_CFG in "${MNT}/etc/skel/.config" "${MNT}/home/${BOARD_USER}/.config"; do
-    sudo mkdir -p "${TARGET_CFG}/gtk-3.0" "${TARGET_CFG}/xfce4/xfconf/xfce-perchannel-xml"
-    sudo tee "${TARGET_CFG}/gtk-3.0/gtk.css" >/dev/null << 'CSS_EOF'
-.xfce4-panel.panel {
-    background-color: rgba(15, 23, 42, 0.56);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%);
-    color: #f8fafc;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    sudo mkdir -p "${TARGET_CFG}/labwc" "${TARGET_CFG}/waybar" "${TARGET_CFG}/wofi"
+
+    sudo tee "${TARGET_CFG}/labwc/environment" >/dev/null << 'ENV_EOF'
+PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/powervr_mesa_icd.json
+MESA_LOADER_DRIVER_OVERRIDE=zink
+MESA_GLES_VERSION_OVERRIDE=3.0
+WLR_DRM_DEVICES=/dev/dri/card0
+WLR_RENDERER=pixman
+XDG_CURRENT_DESKTOP=labwc
+ENV_EOF
+
+    sudo tee "${TARGET_CFG}/labwc/autostart" >/dev/null << 'AUTO_EOF'
+wlr-randr --output HDMI-A-1 --mode 1920x1080@60 2>/dev/null || true
+swaybg -c "#0b1017" >/dev/null 2>&1 &
+waybar >/dev/null 2>&1 &
+AUTO_EOF
+
+    sudo tee "${TARGET_CFG}/labwc/menu.xml" >/dev/null << 'MENU_EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu" label="GleamOS">
+    <item label="Applications (Start Menu)">
+      <action name="Execute" command="wofi --show drun" />
+    </item>
+    <item label="Terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <item label="GleamOS Glass UI">
+      <action name="Execute" command="/usr/local/bin/gleam-glass-ui" />
+    </item>
+    <item label="File Manager">
+      <action name="Execute" command="thunar" />
+    </item>
+    <separator />
+    <item label="Reconfigure">
+      <action name="Reconfigure" />
+    </item>
+    <item label="Log Out">
+      <action name="Exit" />
+    </item>
+  </menu>
+</openbox_menu>
+MENU_EOF
+
+    sudo tee "${TARGET_CFG}/waybar/config.jsonc" >/dev/null << 'WB_EOF'
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "margin-top": 4,
+  "margin-left": 8,
+  "margin-right": 8,
+  "modules-left": ["custom/launcher", "wlr/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["network", "pulseaudio", "cpu", "memory", "tray", "custom/power"],
+  "custom/launcher": {
+    "format": "Apps",
+    "tooltip": false,
+    "on-click": "wofi --show drun"
+  },
+  "wlr/workspaces": {
+    "format": "{name}"
+  },
+  "clock": {
+    "format": "{:%a %b %d  %H:%M}"
+  },
+  "network": {
+    "format-wifi": "WiFi {signalStrength}%",
+    "format-ethernet": "LAN",
+    "format-disconnected": "Offline"
+  },
+  "pulseaudio": {
+    "format": "Vol {volume}%",
+    "on-click": "pavucontrol"
+  },
+  "cpu": {
+    "format": "CPU {usage}%"
+  },
+  "memory": {
+    "format": "RAM {percentage}%"
+  },
+  "tray": {
+    "spacing": 8
+  },
+  "custom/power": {
+    "format": "Power",
+    "tooltip": false,
+    "on-click": "wofi --show dmenu -p Power <<< $'Reboot\nPower Off\nLog Out' | { read -r c; case \"$c\" in Reboot) systemctl reboot;; \"Power Off\") systemctl poweroff;; \"Log Out\") labwc --exit;; esac; }"
+  }
 }
-.xfce4-panel.panel button {
-    color: #e2e8f0;
-    border-radius: 8px;
+WB_EOF
+
+    sudo tee "${TARGET_CFG}/waybar/style.css" >/dev/null << 'CSS_EOF'
+* {
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
 }
-.xfce4-panel.panel button:hover,
-.xfce4-panel.panel button:checked {
-    background-color: rgba(56, 189, 248, 0.22);
-    color: #ffffff;
+window#waybar {
+  background: rgba(15, 23, 42, 0.62);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
 }
-#panel-2 {
-    background-color: rgba(15, 23, 42, 0.62);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 18px;
-    padding: 4px 10px;
+#custom-launcher {
+  background: rgba(56, 189, 248, 0.24);
+  color: #e0f2fe;
+  font-weight: 700;
+  padding: 0 14px;
+  margin: 4px 6px;
+  border-radius: 8px;
 }
-#panel-2 button { border-radius: 12px; margin: 2px 4px; padding: 4px; }
-#panel-2 button:hover { background-color: rgba(255, 255, 255, 0.18); }
+#custom-launcher:hover {
+  background: rgba(56, 189, 248, 0.42);
+}
+#workspaces button {
+  padding: 0 10px;
+  color: #cbd5e1;
+  border-radius: 8px;
+  margin: 4px 2px;
+}
+#workspaces button.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+#clock, #network, #pulseaudio, #cpu, #memory, #tray, #custom-power {
+  padding: 0 10px;
+  margin: 4px 2px;
+  color: #f1f5f9;
+}
+#custom-power {
+  color: #fca5a5;
+  font-weight: 600;
+  padding-right: 12px;
+}
 CSS_EOF
-    for id in 20 21 22 23; do
-        sudo mkdir -p "${TARGET_CFG}/xfce4/panel/launcher-${id}"
-    done
-    [ -f "${MNT}/usr/share/applications/xfce4-appfinder.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/xfce4-appfinder.desktop" "${TARGET_CFG}/xfce4/panel/launcher-20/"
-    [ -f "${MNT}/usr/share/applications/thunar.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/thunar.desktop" "${TARGET_CFG}/xfce4/panel/launcher-21/"
-    [ -f "${MNT}/usr/share/applications/xfce4-terminal.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/xfce4-terminal.desktop" "${TARGET_CFG}/xfce4/panel/launcher-22/"
-    [ -f "${MNT}/usr/share/applications/gleam-glass-ui.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/gleam-glass-ui.desktop" "${TARGET_CFG}/xfce4/panel/launcher-23/"
+
+    sudo tee "${TARGET_CFG}/wofi/style.css" >/dev/null << 'WOFI_EOF'
+window {
+  background-color: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  font-family: "Inter", "DejaVu Sans", sans-serif;
+  color: #f8fafc;
+}
+#input {
+  margin: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+#entry:selected {
+  background-color: rgba(56, 189, 248, 0.28);
+  border-radius: 8px;
+}
+WOFI_EOF
 done
+
+# Default LightDM autologin to labwc Wayland
+if [[ -d "${MNT}/etc/lightdm" ]]; then
+    sudo mkdir -p "${MNT}/etc/lightdm/lightdm.conf.d"
+    sudo tee "${MNT}/etc/lightdm/lightdm.conf.d/99-wayland-default.conf" >/dev/null << 'LDM_EOF'
+[Seat:*]
+user-session=labwc
+autologin-session=labwc
+LDM_EOF
+fi
 
 sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     chown -R ${BOARD_USER}:${BOARD_USER} /home/${BOARD_USER}/.config 2>/dev/null || true
@@ -134,4 +266,4 @@ sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     apt-get clean
 "
 
-echo "[✓] GleamOS Glass UI installed into ${MNT}"
+echo "[✓] GleamOS Glass UI + labwc Wayland desktop installed into ${MNT}"

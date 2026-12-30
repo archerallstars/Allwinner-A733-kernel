@@ -77,7 +77,7 @@ elif [ "${BOARD_DIR}" = "radxa-a7a" ]; then
   ENV_VERBOSITY="0"
   ENV_BOOTLOGO="true"
 elif [ "${BOARD_DIR}" = "bananapi-m8" ]; then
-  EXTRA_KERNEL_ARGS="video=HDMI-A-1:1920x1080@60 loglevel=3 cma=256M net.ifnames=0 regulator_ignore_unused clk_ignore_unused cpuidle.off=1 nohz=off"
+  EXTRA_KERNEL_ARGS="video=HDMI-A-1:1920x1080@60 loglevel=3 cma=512M net.ifnames=0 regulator_ignore_unused clk_ignore_unused cpuidle.off=1 nohz=off"
   CONSOLE_CMDLINE="earlycon=uart8250,mmio32,0x02500000 console=ttyS0,115200 console=tty2"
   ENV_VERBOSITY="0"
   ENV_BOOTLOGO="true"
