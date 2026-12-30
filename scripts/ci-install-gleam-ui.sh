@@ -85,14 +85,46 @@ Terminal=false
 Categories=Settings;System;
 DESK_EOF
 
-sudo tee "${MNT}/etc/xdg/autostart/gleam-glass-ui.desktop" >/dev/null << AUTO_EOF
-[Desktop Entry]
-Type=Application
-Name=GleamOS Glass UI
-Exec=/usr/local/bin/gleam-glass-ui
-X-GNOME-Autostart-enabled=true
-OnlyShowIn=XFCE;
-AUTO_EOF
+# Do not auto-pop the settings dialog on every login; launch it from the bottom dock instead
+sudo rm -f "${MNT}/etc/xdg/autostart/gleam-glass-ui.desktop"
+
+# Apply GleamOS-inspired translucent glass top panel + floating bottom dock for XFCE
+for TARGET_CFG in "${MNT}/etc/skel/.config" "${MNT}/home/${BOARD_USER}/.config"; do
+    sudo mkdir -p "${TARGET_CFG}/gtk-3.0" "${TARGET_CFG}/xfce4/xfconf/xfce-perchannel-xml"
+    sudo tee "${TARGET_CFG}/gtk-3.0/gtk.css" >/dev/null << 'CSS_EOF'
+.xfce4-panel.panel {
+    background-color: rgba(15, 23, 42, 0.56);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%);
+    color: #f8fafc;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.xfce4-panel.panel button {
+    color: #e2e8f0;
+    border-radius: 8px;
+}
+.xfce4-panel.panel button:hover,
+.xfce4-panel.panel button:checked {
+    background-color: rgba(56, 189, 248, 0.22);
+    color: #ffffff;
+}
+#panel-2 {
+    background-color: rgba(15, 23, 42, 0.62);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 4px 10px;
+}
+#panel-2 button { border-radius: 12px; margin: 2px 4px; padding: 4px; }
+#panel-2 button:hover { background-color: rgba(255, 255, 255, 0.18); }
+CSS_EOF
+    for id in 20 21 22 23; do
+        sudo mkdir -p "${TARGET_CFG}/xfce4/panel/launcher-${id}"
+    done
+    [ -f "${MNT}/usr/share/applications/xfce4-appfinder.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/xfce4-appfinder.desktop" "${TARGET_CFG}/xfce4/panel/launcher-20/"
+    [ -f "${MNT}/usr/share/applications/thunar.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/thunar.desktop" "${TARGET_CFG}/xfce4/panel/launcher-21/"
+    [ -f "${MNT}/usr/share/applications/xfce4-terminal.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/xfce4-terminal.desktop" "${TARGET_CFG}/xfce4/panel/launcher-22/"
+    [ -f "${MNT}/usr/share/applications/gleam-glass-ui.desktop" ] && sudo cp -f "${MNT}/usr/share/applications/gleam-glass-ui.desktop" "${TARGET_CFG}/xfce4/panel/launcher-23/"
+done
 
 sudo chroot "${MNT}" /bin/bash -euo pipefail -c "
     chown -R ${BOARD_USER}:${BOARD_USER} /home/${BOARD_USER}/.config 2>/dev/null || true

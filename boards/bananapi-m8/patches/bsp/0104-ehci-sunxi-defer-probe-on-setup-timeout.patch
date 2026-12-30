@@ -26,13 +26,14 @@
  	usb_put_hcd(hcd);
  
  ERR2:
-@@ -826,7 +834,11 @@
+@@ -826,7 +834,12 @@
  		return -1;
  	}
  
 -	sunxi_insmod_ehci(pdev);
 +	ret = sunxi_insmod_ehci(pdev);
 +	if (ret == -EPROBE_DEFER) {
++		dev_pm_clear_wake_irq(&pdev->dev);
 +		exit_sunxi_hci(pdev->dev.platform_data);
 +		return -EPROBE_DEFER;
 +	}

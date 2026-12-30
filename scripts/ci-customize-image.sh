@@ -76,6 +76,11 @@ elif [ "${BOARD_DIR}" = "radxa-a7a" ]; then
   CONSOLE_CMDLINE="earlycon=uart8250,mmio32,0x02500000 console=ttyS0,115200 console=tty2"
   ENV_VERBOSITY="0"
   ENV_BOOTLOGO="true"
+elif [ "${BOARD_DIR}" = "bananapi-m8" ]; then
+  EXTRA_KERNEL_ARGS="video=HDMI-A-1:1920x1080@60 loglevel=3 cma=256M net.ifnames=0 regulator_ignore_unused clk_ignore_unused cpuidle.off=1 nohz=off"
+  CONSOLE_CMDLINE="earlycon=uart8250,mmio32,0x02500000 console=ttyS0,115200 console=tty2"
+  ENV_VERBOSITY="0"
+  ENV_BOOTLOGO="true"
 else
   EXTRA_KERNEL_ARGS="loglevel=7 cma=256M net.ifnames=0 regulator_ignore_unused clk_ignore_unused cpuidle.off=1 nohz=off"
   CONSOLE_CMDLINE="earlycon=uart8250,mmio32,0x02500000 console=ttyS0,115200 console=tty2"
@@ -489,6 +494,31 @@ fi
 # 5b. Optional GleamOS Glass UI install (when FLAVOUR=desktop-gleam or INSTALL_GLEAM=yes)
 if { [ "${FLAVOUR:-}" = "desktop-gleam" ] || [ "${INSTALL_GLEAM:-no}" = "yes" ]; } && [ -x "scripts/ci-install-gleam-ui.sh" ]; then
   bash ./scripts/ci-install-gleam-ui.sh "$MNT" "${BOARD_USER}"
+fi
+
+# 5c. Prevent Debian upstream kernels from overwriting /boot/uInitrd (e.g., via wireguard metapackage)
+if [ -d "$MNT/etc/apt" ]; then
+  sudo mkdir -p "$MNT/etc/apt/preferences.d"
+  sudo tee "$MNT/etc/apt/preferences.d/99-no-debian-kernel.pref" >/dev/null << 'PIN_EOF'
+Package: linux-image-arm64 linux-image-rt-arm64 linux-image-cloud-arm64 linux-headers-arm64 linux-headers-rt-arm64 linux-headers-cloud-arm64 linux-image-6.* linux-headers-6.* linux-image-7.* linux-headers-7.*
+Pin: release *
+Pin-Priority: -1
+
+Package: linux-image-next-sun60iw2 linux-headers-next-sun60iw2 linux-dtb-next-sun60iw2 linux-u-boot-next-*
+Pin: release *
+Pin-Priority: 1001
+PIN_EOF
+fi
+
+# 5d. Default Banana Pi BPI-M8 Xorg HDMI output to 1080p@60
+if [ "${BOARD_DIR}" = "bananapi-m8" ]; then
+  sudo mkdir -p "$MNT/etc/X11/xorg.conf.d"
+  sudo tee "$MNT/etc/X11/xorg.conf.d/10-hdmi-1080p.conf" >/dev/null << 'X1080_EOF'
+Section "Monitor"
+    Identifier  "HDMI-1"
+    Option      "PreferredMode" "1920x1080"
+EndSection
+X1080_EOF
 fi
 
 # 6. Strip private WireGuard config
