@@ -521,6 +521,40 @@ EndSection
 X1080_EOF
 fi
 
+# 5e. Add default GPU-accelerated Chrome launcher & desktop shortcut on all images
+sudo tee "$MNT/usr/local/bin/google-chrome-hw" >/dev/null << 'CHROME_EOF'
+#!/usr/bin/env bash
+export PVR_I_WANT_A_BROKEN_VULKAN_DRIVER=1
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/powervr_mesa_icd.json
+export MESA_LOADER_DRIVER_OVERRIDE=zink
+export MESA_GLES_VERSION_OVERRIDE=3.0
+BROWSER="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+if [ -z "$BROWSER" ]; then
+  echo "Neither google-chrome nor chromium is installed." >&2
+  exit 1
+fi
+OZONE_FLAG="--ozone-platform=x11"
+[ -n "${WAYLAND_DISPLAY:-}" ] && OZONE_FLAG="--ozone-platform=wayland"
+exec "$BROWSER"   "$OZONE_FLAG"   --ignore-gpu-blocklist   --enable-gpu-rasterization   --enable-zero-copy   --use-gl=angle   --use-angle=gles-egl   --disable-gpu-sandbox   "$@"
+CHROME_EOF
+sudo chmod 0755 "$MNT/usr/local/bin/google-chrome-hw"
+sudo mkdir -p "$MNT/usr/share/applications" "$MNT/etc/skel/Desktop" "$MNT/home/${BOARD_USER}/Desktop"
+sudo tee "$MNT/usr/share/applications/google-chrome-hw.desktop" >/dev/null << 'CDESK_EOF'
+[Desktop Entry]
+Type=Application
+Name=Chrome (GPU Accelerated)
+Comment=Launch Chrome/Chromium with PowerVR BXM-4-64 + Mesa Zink GPU acceleration
+Exec=/usr/local/bin/google-chrome-hw %U
+Icon=google-chrome
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml_xml;
+CDESK_EOF
+sudo cp -f "$MNT/usr/share/applications/google-chrome-hw.desktop" "$MNT/etc/skel/Desktop/"
+sudo cp -f "$MNT/usr/share/applications/google-chrome-hw.desktop" "$MNT/home/${BOARD_USER}/Desktop/"
+sudo chmod 0755 "$MNT/etc/skel/Desktop/google-chrome-hw.desktop" "$MNT/home/${BOARD_USER}/Desktop/google-chrome-hw.desktop"
+sudo chroot "$MNT" chown -R "${BOARD_USER}:${BOARD_USER}" "/home/${BOARD_USER}/Desktop" 2>/dev/null || true
+
 # 6. Strip private WireGuard config
 sudo rm -f "$MNT/etc/wireguard/wg0.conf" "$MNT/etc/systemd/system/multi-user.target.wants/wg-quick@wg0.service"
 
