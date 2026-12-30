@@ -61,7 +61,7 @@ ci_install_board_dtb "$MNT" "$BOARD_DIR" "$DTB_NAME"
 [ -f "boards/${BOARD_DIR}/logo.bmp" ] && sudo cp -f "boards/${BOARD_DIR}/logo.bmp" "$MNT/boot/logo.bmp"
 
 if [ -f "$MNT/boot/orangepiEnv.txt" ]; then
-  sudo cp -f "$MNT/boot/orangepiEnv.txt" "$MNT/boot/${ENV_FILE}"
+  [ "${ENV_FILE}" != "orangepiEnv.txt" ] && sudo [ "${ENV_FILE}" != "orangepiEnv.txt" ] && cp -f "$MNT/boot/orangepiEnv.txt" "$MNT/boot/${ENV_FILE}"
   sudo rm -f "$MNT/boot/orangepiEnv.txt"
 fi
 
