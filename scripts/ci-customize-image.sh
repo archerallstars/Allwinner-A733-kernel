@@ -493,7 +493,7 @@ fi
 
 # 5b. Optional GleamOS Glass UI install (when FLAVOUR=desktop-gleam or INSTALL_GLEAM=yes)
 if { [ "${FLAVOUR:-}" = "desktop-gleam" ] || [ "${INSTALL_GLEAM:-no}" = "yes" ]; } && [ -x "scripts/ci-install-gleam-ui.sh" ]; then
-  bash ./scripts/ci-install-gleam-ui.sh "$MNT" "${BOARD_USER}"
+  bash ./scripts/ci-install-gleam-ui.sh "$MNT" "${BOARD_USER}" "${BOARD_DIR}"
 fi
 
 # 5c. Prevent Debian upstream kernels from overwriting /boot/uInitrd (e.g., via wireguard metapackage)

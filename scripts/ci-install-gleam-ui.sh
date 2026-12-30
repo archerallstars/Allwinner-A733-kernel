@@ -8,6 +8,7 @@ set -euo pipefail
 
 MNT="${1:-}"
 BOARD_USER="${2:-bananapi}"
+BOARD_DIR="${3:-}"
 GLEAM_REPO="${GLEAM_REPO:-https://github.com/Spidermonkey1234/gleam-os.git}"
 GLEAM_REF="${GLEAM_REF:-main}"
 
@@ -69,14 +70,27 @@ if [[ -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" ]]; then
     sudo cp -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" "${MNT}/usr/share/pixmaps/gleam-os.png"
 fi
 
-# Convert /boot/boot.bmp -> /usr/share/backgrounds/gleam-boot.png for desktop & login screen
+# Convert board boot.bmp -> /usr/share/backgrounds/gleam-boot.png for desktop & login screen
 BG_PATH="/usr/share/backgrounds/gleam-boot.png"
 sudo mkdir -p "${MNT}/usr/share/backgrounds"
+BMP_IN_ROOTFS=""
 if [[ -f "${MNT}/boot/boot.bmp" ]]; then
-    sudo chroot "${MNT}" python3 -c "from PIL import Image; Image.open(\"/boot/boot.bmp\").convert(\"RGB\").save(\"${BG_PATH}\", \"PNG\")" || \
-        sudo cp -f "${MNT}/boot/boot.bmp" "${MNT}${BG_PATH}"
+    BMP_IN_ROOTFS="/boot/boot.bmp"
+elif [[ -n "${BOARD_DIR}" && -f "boards/${BOARD_DIR}/boot.bmp" ]]; then
+    sudo cp -f "boards/${BOARD_DIR}/boot.bmp" "${MNT}/tmp/gleam-boot-src.bmp"
+    BMP_IN_ROOTFS="/tmp/gleam-boot-src.bmp"
+fi
+if [[ -n "${BMP_IN_ROOTFS}" ]]; then
+    sudo chroot "${MNT}" python3 -c "from PIL import Image; Image.open(\"${BMP_IN_ROOTFS}\").convert(\"RGB\").save(\"${BG_PATH}\", \"PNG\")"
+    sudo rm -f "${MNT}/tmp/gleam-boot-src.bmp"
 elif [[ -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" ]]; then
     sudo cp -f "${WORK_DIR}/gleam-os/assets/gleam-logo.png" "${MNT}${BG_PATH}"
+fi
+if [[ -f "${MNT}${BG_PATH}" ]]; then
+    sudo chmod 0644 "${MNT}${BG_PATH}"
+    echo "[✓] Installed Wayland/LightDM background: ${BG_PATH} ($(sudo ls -lh "${MNT}${BG_PATH}" | awk "{print \$5}"))"
+else
+    echo "[!] Warning: ${BG_PATH} was not created" >&2
 fi
 
 # Apply boot.bmp background to LightDM login screen (slick-greeter & gtk-greeter)
@@ -205,7 +219,7 @@ RC_EOF
 
     sudo tee "${TARGET_CFG}/labwc/autostart" >/dev/null << AUTO_EOF
 wlr-randr --output HDMI-A-1 --mode 1920x1080@60 2>/dev/null || true
-swaybg -i ${BG_PATH} -m fill >/dev/null 2>&1 &
+if [ -f "${BG_PATH}" ]; then swaybg -i "${BG_PATH}" -m fill >/dev/null 2>&1 & fi
 waybar >/dev/null 2>&1 &
 waybar -c ~/.config/waybar/dock.jsonc -s ~/.config/waybar/dock.css >/dev/null 2>&1 &
 AUTO_EOF
